@@ -1,0 +1,242 @@
+{
+  "catalog": {
+    "draft": "late-feed",
+    "expected_generation": 1,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "chill-new",
+        "title": "共享冷藏中温周转柜",
+        "detail": "中温柜现可关联流动摊位的临时周转单。",
+        "source": "登记点5",
+        "district": "南区",
+        "category": "混合温区",
+        "partner": "compatible-primer",
+        "tags": [
+          "共享冷藏",
+          "移动摊位"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000048,
+        "closes": 2051193840,
+        "capacity": 8,
+        "tray_count": 3.0,
+        "fallback": 16,
+        "quality": 0.95,
+        "flags": []
+      },
+      {
+        "identifier": "chill-training",
+        "operation": "withdraw",
+        "sequence": 2
+      },
+      {
+        "operation": "upsert",
+        "sequence": 0,
+        "identifier": "chill-west",
+        "title": "共享冷藏乳品柜",
+        "detail": "乳品柜可短时周转，离开后需刷卡交还。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "乳品冷区",
+        "partner": "specialty-layer",
+        "tags": [
+          "共享冷藏",
+          "移动摊位"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "tray_count": 3.0,
+        "fallback": 16,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "chill-west",
+        "title": "共享冷藏乳品柜",
+        "detail": "乳品柜可短时周转，离开后需刷卡交还。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "乳品冷区",
+        "partner": "specialty-layer",
+        "tags": [
+          "共享冷藏",
+          "移动摊位"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 8,
+        "tray_count": 3.0,
+        "fallback": 16,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "chill-west",
+        "title": "共享冷藏乳品柜",
+        "detail": "乳品柜可短时周转，离开后需刷卡交还。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "乳品冷区",
+        "partner": "specialty-layer",
+        "tags": [
+          "共享冷藏",
+          "移动摊位"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 9,
+        "tray_count": 3.0,
+        "fallback": 16,
+        "quality": 0.76,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "chill-empty",
+        "title": "共享冷藏蔬果柜",
+        "detail": "蔬果柜允许按档期登记重复取用。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "蔬果温区",
+        "partner": "compatible-primer",
+        "tags": [
+          "共享冷藏",
+          "移动摊位"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 1780000000,
+        "capacity": 7,
+        "tray_count": 3.0,
+        "fallback": 16,
+        "quality": 0.83,
+        "flags": []
+      }
+    ]
+  },
+  "publication": {
+    "draft": "late-feed",
+    "effective_at": 1780000600
+  },
+  "lexicon": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "entries": [
+      {
+        "source": "摊位冷柜",
+        "target": "",
+        "priority": 40
+      },
+      {
+        "source": "摊位冷柜",
+        "target": "共享冷藏",
+        "priority": 23
+      },
+      {
+        "source": "移动摊位",
+        "target": "共享冷藏",
+        "priority": 12
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rules": [
+      {
+        "kind": "suspend",
+        "selector": "identifier",
+        "subject": "chill-north",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "temperature_lock"
+      }
+    ]
+  },
+  "observations": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rows": [
+      {
+        "identifier": "chill-new",
+        "field": "turnaround",
+        "sampled": 1780000590,
+        "received": 1780000615,
+        "schema": 2,
+        "unit": "min",
+        "value": 9,
+        "origin": "registered"
+      },
+      {
+        "identifier": "chill-central",
+        "field": "turnaround",
+        "sampled": 1780000598,
+        "received": 1780000623,
+        "schema": 4,
+        "unit": "s",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "chill-west",
+        "field": "turnaround",
+        "sampled": 1780000900,
+        "received": 1780000925,
+        "schema": 2,
+        "unit": "min",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "chill-west",
+        "field": "turnaround",
+        "sampled": 1780000612,
+        "received": 1780000608,
+        "schema": 2,
+        "unit": "min",
+        "value": 20,
+        "origin": "registered"
+      },
+      {
+        "identifier": "chill-west",
+        "field": "unmapped_metric",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "min",
+        "value": 1,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "after-feed",
+    "subject": "sample-reader",
+    "text": "摊位冷柜",
+    "at": 1780000680,
+    "amount": 2,
+    "tray_count": 3.0,
+    "limit": 4
+  }
+}
