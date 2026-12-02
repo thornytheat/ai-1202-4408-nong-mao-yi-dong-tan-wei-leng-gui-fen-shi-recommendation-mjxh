@@ -21,3 +21,27 @@
 ## 签发与反馈
 
 `locker_rotation` 是最终列表，`selection` 是给农贸市场值班员的业务摘要。`rejected` 给出过滤原因汇总，未授权条目不参与候选统计。`binding` 记录目录、词典、限制和观测版本。上游换版后旧回执返回 `edition_changed`，客户端以新请求编号重新查询。反馈字段为 `request_id, action_id, kind, item_id, note`，同一 `action_id` 可安全重试。
+
+## 冷柜档期签发与托盘占盘
+
+推荐入口 `POST /api/chill` 在原查询字段之外接受档期上下文（全部可选，出现任一字段即进入签发裁决）：
+
+- `order_id`：单号，别名 `order_no`、`order_number`、`order_code`、`ticket_id`、`ticket_no`、`bill_no`、`bill_id`；缺省取 `request_id`。同一读者下同一单号即使携带新的 `request_id` 重试，也原样返回首次回执、沿用原档期，不重复扣盘；同单号携带不同业务参数返回 `order_conflict`（409）。同一 `request_id` 的完全相同重试仍走回执缓存。
+- `receive_deadline`：收货时限（UTC Unix 秒），别名 `deadline`、`receive_by`、`delivery_deadline`、`arrival_deadline`、`latest_receive_at`、`receive_at` 等。
+- `slot_at`：期望档期开始/启柜时刻（UTC Unix 秒），别名 `scheduled_at`、`appointment_at`、`start_at` 等；缺省为请求时刻。
+- 开关字段 `book`、`reserve`、`pre_reserve`、`issue_slot` 等（布尔）。
+
+裁决在推荐组合选出后、同一写事务内完成（`BEGIN IMMEDIATE`，并发接单串行化）：
+
+1. 每柜已确认未交还的占用为 `slot_holds` 中 `state='confirmed'` 的 `tray_sets` 之和；交还后状态转 `returned` 并释放托盘。可用盘位 = 目录 `capacity` − 已确认占用。
+2. 消毒锚点取该柜最近一次交还记录 `cabinet_returns`：消毒结束时刻 = 第一次交还时刻 + 消毒时长。时长取目录条目的 `sanitation_seconds`（或 `sanitation_minutes`），缺省取策略 `sanitation_seconds`/`sanitation_minutes`（内置 300 秒）。
+3. 最早启柜时刻 `start_at = max(slot_at 或当前时刻, 消毒结束时刻)`；消毒未完成时该档期标记 `early_reserved=true`、`adjudication='early_sanitation'`，即"提前占盘"，但启柜时刻仍是消毒结束时刻。
+4. `请求盘数 > 可用盘位` 时该档期拒绝，原因 `tray_capacity_occupied`；`start_at > receive_deadline` 时拒绝，消毒导致的记 `sanitation_after_receive_deadline`，否则 `slot_after_receive_deadline`。被拒绝的档期不写占用。
+
+裁决结果随回执持久化：顶层 `slot_booking` 含 `order_id, status(issued|partial|rejected), decisions[], rejected[], summary`；每条 `locker_rotation` 行附带 `slot` 裁决对象并平铺 `start_at`、`open_at`、`cabinet_start_at`、`early_reservation`、`sanitation_until`；`selection.tray_choices` 同步带 `start_at`。全部档期被拒时 HTTP 仍为 200，`outcome='slot_adjudication_rejected'`，原因在 `slot_booking.rejected` 与 `details.reason_counts`。
+
+回读：`GET /api/chill/receipt?request_id=…` 返回的回执行内即可看到启柜时刻；`GET /api/chill/order?order_id=…` 返回单号状态与完整回执。
+
+交还：`POST /api/chill/feedback`（或语义别名 `POST /api/chill/return`）的 `kind` 取 `return`（别名 `handover`、`release`、`give_back` 等，需在策略 `actions` 中登记），`item_id` 为回执中的冷柜标识。首次交还写入 `cabinet_returns` 并把该单号该柜的占用置为 `returned`，响应 `booking.sanitation_end` 即消毒完成/最早启柜时刻；同一 `action_id` 重试返回 `duplicate=true` 且不重写交还锚点，因此重试不会延长等待。`acknowledge`/`confirm` 仅留痕，签发时已扣盘，不重复扣减。
+
+管理面目录条目可带 `sanitation_seconds` 或 `sanitation_minutes` 覆盖单柜消毒时长；策略文件 `configs/policy.json` 的 `sanitation_minutes` 是全局缺省。

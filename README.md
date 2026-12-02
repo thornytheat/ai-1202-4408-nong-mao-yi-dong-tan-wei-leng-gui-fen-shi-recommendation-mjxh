@@ -27,6 +27,29 @@ python3 -m stallchill serve --seed
 
 `--input` 可以读取由 `working_register.json` 的 `query` 对象另存的请求。`load` 接收登记、签发、恢复、词典、限制和观测 JSON。
 
+## 早市档期签发与占盘
+
+在查询里带上单号与收货时限，推荐入口就会在分时推荐之上完成档期裁决并原子占盘：
+
+```sh
+cat > /tmp/order.json <<'JSON'
+{"request_id":"order-001","order_id":"ORDER-001","subject":"morning-stall",
+ "text":"摊位冷柜","category":"乳品冷区","amount":1,"receive_deadline":1780001200}
+JSON
+PYTHONPATH=src python3 -m stallchill chill --input /tmp/order.json
+```
+
+回执的 `slot_booking.decisions[].start_at` 与 `locker_rotation[].start_at` 就是启柜时刻；`GET /api/chill/receipt?request_id=order-001` 回读可见。同一 `order_id`（即使换新 `request_id`）重试沿用原档期、不重复扣盘；同 `request_id` 的完全相同重试返回同一回执。
+
+交还反馈（同一 `action_id` 可安全重试，重试不延长消毒等待）：
+
+```sh
+python3 -m stallchill feedback /tmp/return.json   # {"request_id":"order-001","action_id":"ret-1","kind":"return","item_id":"chill-west"}
+python3 -m stallchill order ORDER-001
+```
+
+消毒未结束的柜子只有在 `sanitation_end <= receive_deadline` 时才允许提前占盘（裁决为 `early_sanitation`，启柜时刻仍为消毒结束时刻）；盘位被已确认未交还的托盘占满或启柜晚于收货时限时，该档期进入 `slot_booking.rejected` 并给出 `tray_capacity_occupied` / `sanitation_after_receive_deadline` 原因。HTTP 另有 `POST /api/chill/order`、`GET /api/chill/order?order_id=…`、`POST /api/chill/return`。字段与状态约定见 [接口与运行数据](docs/SPEC.md)。
+
 ## Compose
 
 ```sh

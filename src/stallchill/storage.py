@@ -85,6 +85,30 @@ CREATE TABLE IF NOT EXISTS actions (
     PRIMARY KEY(principal, action_id)
 );
 CREATE INDEX IF NOT EXISTS actions_item ON actions(item_id, kind, happened);
+CREATE TABLE IF NOT EXISTS slot_orders (
+    principal TEXT NOT NULL, order_id TEXT NOT NULL, request_id TEXT NOT NULL,
+    subject TEXT, receive_deadline INTEGER, spec_digest TEXT NOT NULL,
+    status TEXT NOT NULL, receipt TEXT NOT NULL, created_at INTEGER NOT NULL,
+    PRIMARY KEY(principal, order_id)
+);
+CREATE TABLE IF NOT EXISTS slot_holds (
+    hold_id TEXT PRIMARY KEY,
+    principal TEXT NOT NULL, order_id TEXT NOT NULL, request_id TEXT NOT NULL,
+    cooler_code TEXT NOT NULL, tray_sets INTEGER NOT NULL,
+    issued_at INTEGER NOT NULL, start_at INTEGER NOT NULL, ready_at INTEGER NOT NULL,
+    sanitation_until INTEGER, early_reserved INTEGER NOT NULL, adjudication TEXT NOT NULL,
+    state TEXT NOT NULL, returned_at INTEGER, sanitation_end INTEGER, return_action_id TEXT,
+    UNIQUE(principal, order_id, cooler_code)
+);
+CREATE INDEX IF NOT EXISTS holds_cooler_state ON slot_holds(cooler_code, state);
+CREATE INDEX IF NOT EXISTS holds_order ON slot_orders(principal, order_id);
+CREATE TABLE IF NOT EXISTS cabinet_returns (
+    principal TEXT NOT NULL, action_id TEXT NOT NULL, request_id TEXT NOT NULL,
+    cooler_code TEXT NOT NULL, returned_at INTEGER NOT NULL,
+    duration_seconds INTEGER NOT NULL, sanitation_end INTEGER NOT NULL,
+    PRIMARY KEY(principal, action_id)
+);
+CREATE INDEX IF NOT EXISTS returns_cooler ON cabinet_returns(cooler_code, returned_at);
 '''
 
 

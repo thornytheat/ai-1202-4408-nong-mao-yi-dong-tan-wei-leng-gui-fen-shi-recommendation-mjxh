@@ -34,6 +34,9 @@ def parser():
     receipt = commands.add_parser('receipt', help='read a decision while its original editions remain valid')
     receipt.add_argument('request_id')
     receipt.add_argument('--actor', default='reader')
+    order = commands.add_parser('order', help='read an issued slot order and its receipt by order number')
+    order.add_argument('order_id')
+    order.add_argument('--actor', default='reader')
     feedback = commands.add_parser('feedback', help='record an action about a presented result')
     feedback.add_argument('input', type=Path)
     feedback.add_argument('--actor', default='reader')
@@ -79,6 +82,8 @@ def command(args):
             return dict(seeded=initialized,editions=ledger.editions())
         case 'receipt':
             return ledger.receipt(args.actor,args.request_id)
+        case 'order':
+            return ledger.order(args.actor,args.order_id)
         case 'feedback':
             return ledger.feedback(args.actor,document(args.input))
         case 'load':

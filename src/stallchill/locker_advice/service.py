@@ -51,7 +51,7 @@ class LockerAdviceReceipts:
         return occurrences(cabinet_catalog_transaction, keeper, subject, at, self.settings['event_horizon'], self.settings['actions'],
                            self.settings['shared_history'])
 
-    def feedback(self, cabinet_catalog_transaction, keeper, raw, time, editions, recheck):
+    def feedback(self, cabinet_catalog_transaction, keeper, raw, time, editions, recheck, event_sink=None):
         action = LockerAdviceAction.read(raw)
         if self.settings['shared_history'] and keeper not in self.settings['feedback_authorities']:
             raise Problem('feedback_authority_required', 'shared attendance requires staff', 403)
@@ -71,4 +71,10 @@ class LockerAdviceReceipts:
         cabinet_catalog_transaction.save_action(keeper, action.action_id, action.request_id, tray_space_target, action.kind, time,
                        {'signature': signature, 'subject': answer['subject'], 'note': action.note,
                         'variant': routing.get('variant'), 'experiment': routing.get('name')})
-        return {'action_id': action.action_id, 'recorded_at': time, 'duplicate': False}
+        booking_result = None
+        if event_sink is not None:
+            booking_result = event_sink(cabinet_catalog_transaction, action, answer, time, tray_space_target)
+        response = {'action_id': action.action_id, 'recorded_at': time, 'duplicate': False}
+        if booking_result is not None:
+            response['booking'] = booking_result
+        return response

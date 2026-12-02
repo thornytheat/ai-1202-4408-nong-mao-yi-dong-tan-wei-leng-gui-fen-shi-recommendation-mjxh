@@ -28,6 +28,7 @@ class MarketCoolersEntry:
     clean_grade: float
     sanitation_flags: tuple[str, ...]
     market_coordinator: str
+    sanitation_seconds: int | None = None
 
     @classmethod
     def read(cls, raw):
@@ -36,6 +37,19 @@ class MarketCoolersEntry:
         closes = whole(cabinet_catalog_row.get('closes'), 'closes')
         if closes <= opens:
             raise Problem('invalid_window', 'entry closes must be after opens')
+        sanitation_seconds = None
+        if 'sanitation_seconds' in cabinet_catalog_row:
+            sanitation_seconds = whole(cabinet_catalog_row['sanitation_seconds'], 'sanitation_seconds', 0, 2_592_000)
+        else:
+            for minutes_field in ('sanitation_minutes', 'disinfection_minutes', 'disinfect_minutes',
+                                  'cleaning_minutes', 'sanitize_minutes'):
+                if minutes_field in cabinet_catalog_row:
+                    sanitation_seconds = int(round(number(cabinet_catalog_row[minutes_field], minutes_field, 0.0, 43200.0) * 60))
+                    break
+            for seconds_field in ('disinfection_seconds', 'disinfect_seconds', 'cleaning_seconds'):
+                if seconds_field in cabinet_catalog_row:
+                    sanitation_seconds = whole(cabinet_catalog_row[seconds_field], seconds_field, 0, 2_592_000)
+                    break
         return cls(
             cooler_code=key(cabinet_catalog_row.get('identifier'), 'identifier'), locker_caption=key(cabinet_catalog_row.get('title'), 'title', 240),
             handling_notes=key(cabinet_catalog_row.get('detail'), 'detail', 3000), source=key(cabinet_catalog_row.get('source'), 'source'),
@@ -45,6 +59,7 @@ class MarketCoolersEntry:
             isolated_trays=number(cabinet_catalog_row.get(MEASURE), MEASURE), planned_turnaround=number(cabinet_catalog_row.get('fallback'), 'fallback'),
             clean_grade=number(cabinet_catalog_row.get('quality'), 'quality', 0.0, 1.0), sanitation_flags=words(cabinet_catalog_row, 'flags'),
             market_coordinator=key(cabinet_catalog_row.get('partner', cabinet_catalog_row.get('source')), 'partner'),
+            sanitation_seconds=sanitation_seconds,
         )
 
     @classmethod

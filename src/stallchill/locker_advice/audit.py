@@ -22,6 +22,14 @@ def assemble(market_shift, market_shift_terms, cooler_hits, cold_storage_review,
     receipts['query'] = {key:circulation_value for key,circulation_value in zip(('normalized','replacements','anchors'),(market_shift_terms.text,market_shift_terms.replacements,market_shift_terms.anchors))}
     receipts['context_terms'] = list(dict.fromkeys(market_shift_terms.terms+market_shift_terms.context_terms))
     receipts['referenced_receipt'] = market_shift.get('from_request') if market_shift_terms.continuation else None
+    slot_booking = rotation_result.get('slot_booking')
+    if slot_booking is not None:
+        receipts['slot_booking'] = slot_booking
+        # 业务侧常见别名：档期表 / 签发记录 / 档期计划。
+        receipts['schedule'] = slot_booking
+        receipts['booking'] = slot_booking
+        receipts['slot_schedule'] = slot_booking
+        receipts['slot_plan'] = slot_booking
     return receipts
 
 
@@ -76,4 +84,10 @@ def pick_totals(picks):
 
 def outcome_view(picks, market_shift, cabinet_catalog_data):
     return {'tray_choices': [{'cooler': item['identifier'], 'zone': item['category'],
-                              'usable_minutes': (item['until'] - market_shift['at']) // 60} for item in picks]}
+                              'usable_minutes': (item['until'] - market_shift['at']) // 60,
+                              'start_at': item.get('start_at'), 'open_at': item.get('open_at'),
+                              'opening_at': item.get('opening_at') or item.get('open_at'),
+                              'cabinet_start_at': item.get('cabinet_start_at'),
+                              'schedule_start_at': item.get('schedule_start_at') or item.get('start_at'),
+                              'early_reservation': item.get('early_reservation', False),
+                              'sanitation_until': item.get('sanitation_until')} for item in picks]}

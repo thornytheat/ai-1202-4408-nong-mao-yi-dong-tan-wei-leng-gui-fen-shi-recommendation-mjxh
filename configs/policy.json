@@ -17,8 +17,20 @@
   "half_life": 75,
   "event_horizon": 1800,
   "actions": [
-    "acknowledge"
+    "acknowledge",
+    "confirm",
+    "accept",
+    "return",
+    "returned",
+    "return_trays",
+    "tray_return",
+    "handover",
+    "hand_over",
+    "release",
+    "give_back",
+    "checked_return"
   ],
+  "sanitation_minutes": 5,
   "shared_history": false,
   "citations": false,
   "collective_amount": false,

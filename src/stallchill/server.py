@@ -40,7 +40,8 @@ class Service(ThreadingHTTPServer):
 
     def routes(self):
         base = ['GET /healthz', 'GET /routes', f'POST {ROOT_ROUTE}', f'GET {ROOT_ROUTE}/receipt?request_id=…',
-                f'POST {ROOT_ROUTE}/feedback', 'GET /api/admin/editions']
+                f'POST {ROOT_ROUTE}/feedback', f'POST {ROOT_ROUTE}/order', f'GET {ROOT_ROUTE}/order?order_id=…',
+                f'POST {ROOT_ROUTE}/return', 'GET /api/admin/editions']
         return base + [f'POST /api/admin/{name}' for name in self.desk.commands]
 
 
@@ -104,10 +105,22 @@ class JSONHandler(BaseHTTPRequestHandler):
                 if len(references) != 1:
                     raise Problem('invalid_request_id','missing or repeated receipt identifier',400)
                 return workspace.receipt(origin,references[0])
-        elif path in (('api','chill'),('api','chill','feedback')):
+            if path == ('api','chill','order'):
+                origin = dashboard.principal(authorization)
+                parameters = parse_qs(parts.query,keep_blank_values=True,max_num_fields=8)
+                references = parameters.get('order_id', [])
+                if len(references) != 1:
+                    raise Problem('invalid_order_id','missing or repeated order identifier',400)
+                return workspace.order(origin,references[0])
+        elif path in (('api','chill'),('api','chill','feedback'),('api','chill','order'),
+                      ('api','chill','issue'),('api','chill','return')):
             origin = dashboard.principal(authorization)
             issued = self.payload()
-            return workspace.feedback(origin,issued) if path[-1]=='feedback' else workspace.search(issued,origin)
+            if path[-1]=='feedback':
+                return workspace.feedback(origin,issued)
+            if path[-1]=='return':
+                return workspace.return_feedback(origin,issued)
+            return workspace.search(issued,origin)
         raise Problem('route_missing','route not registered',404)
 
 
